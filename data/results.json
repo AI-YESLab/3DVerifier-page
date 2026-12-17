@@ -1,5 +1,5 @@
 {
-  "source": "Supplied arXiv manuscript; Table 1, Table E8, Table G2, Table 4",
+  "source": "ICLR 2027 manuscript with expanded 72-input selection and 36-input refinement",
   "models": [
     {
       "name": "GPT-6 Astra",
@@ -83,28 +83,131 @@
     "percent": 36.5,
     "models": 10
   },
+  "finetuning": {
+    "trainingExamples": 14126,
+    "gemmaLoRATriplet": 45.9,
+    "astraTriplet": 46.5,
+    "rows": [
+      {
+        "name": "GPT-6 Astra",
+        "kind": "ref",
+        "oa": { "value": 69.4 },
+        "expOa": { "value": 65.8 },
+        "covered7": { "value": 75.8 },
+        "uncovered3": { "value": 54.3 }
+      },
+      {
+        "name": "Gemma-4-31B",
+        "kind": "paired",
+        "oa": { "base": 60.8, "tuned": 69.1, "delta": 8.3 },
+        "expOa": { "base": 50.8, "tuned": 60.9, "delta": 10.1 },
+        "covered7": { "base": 64.9, "tuned": 76.1, "delta": 11.2 },
+        "uncovered3": { "base": 51.3, "tuned": 52.8, "delta": 1.5 }
+      },
+      {
+        "name": "Qwen2.5-VL-7B",
+        "kind": "paired",
+        "oa": { "base": 50.2, "tuned": 62.0, "delta": 11.9 },
+        "expOa": { "base": 22.1, "tuned": 55.0, "delta": 32.9 },
+        "covered7": { "base": 51.0, "tuned": 67.2, "delta": 16.2 },
+        "uncovered3": { "base": 48.3, "tuned": 50.0, "delta": 1.7 }
+      }
+    ],
+    "perTask": [
+      {
+        "name": "GPT-6 Astra",
+        "scores": [75.3, 72.1, 71.5, 89.6, 90.3, 76.3, 56.0, 55.5, 50.0, 57.5],
+        "oa": 69.4,
+        "expOa": 65.8,
+        "covered7": 75.8,
+        "uncovered3": 54.3
+      },
+      {
+        "name": "Gemma-4-31B (BF16 base)",
+        "scores": [74.0, 63.2, 67.8, 71.1, 73.7, 51.5, 53.0, 52.0, 46.7, 55.2],
+        "oa": 60.8,
+        "expOa": 50.8,
+        "covered7": 64.9,
+        "uncovered3": 51.3
+      },
+      {
+        "name": "Gemma-4-31B (LoRA)",
+        "highlight": true,
+        "scores": [82.6, 72.1, 75.2, 87.1, 82.3, 69.4, 64.0, 50.0, 51.7, 56.7],
+        "oa": 69.1,
+        "expOa": 60.9,
+        "covered7": 76.1,
+        "uncovered3": 52.8
+      },
+      {
+        "name": "Qwen2.5-VL-7B-Instruct (base)",
+        "scores": [54.4, 51.2, 50.9, 50.0, 50.0, 50.4, 50.0, 50.0, 45.0, 50.0],
+        "oa": 50.2,
+        "expOa": 22.1,
+        "covered7": 51.0,
+        "uncovered3": 48.3
+      },
+      {
+        "name": "Qwen2.5-VL-7B-Instruct (LoRA)",
+        "highlight": true,
+        "scores": [70.8, 63.7, 62.7, 79.4, 68.2, 71.5, 54.0, 50.0, 50.0, 50.0],
+        "oa": 62.0,
+        "expOa": 55.0,
+        "covered7": 67.2,
+        "uncovered3": 50.0
+      }
+    ]
+  },
   "selection": [
     {
       "name": "Random",
-      "full": 26.7,
-      "strict": 16.6
+      "kind": "",
+      "full": 28.9,
+      "strict": 21.8,
+      "fullCount": "333/1152",
+      "strictCount": "251/1152"
     },
     {
-      "name": "GPT-6 Astra",
-      "full": 55.0,
-      "strict": 45.0
+      "name": "GPT-6 Astra (auto)",
+      "kind": "astra",
+      "full": 54.2,
+      "strict": 45.8,
+      "fullCount": "39/72",
+      "strictCount": "33/72"
     },
     {
-      "name": "Human oracle",
-      "full": 90.0,
-      "strict": 85.0
+      "name": "Human Oracle@16",
+      "kind": "oracle",
+      "full": 91.7,
+      "strict": 87.5,
+      "fullCount": "66/72",
+      "strictCount": "63/72"
     }
   ],
   "refinement": {
-    "full": 8,
-    "noSevereDefect": 7,
-    "sourceFaithful": 6,
-    "total": 8,
-    "parallelOracle": 3
+    "total": 36,
+    "settings": [
+      {
+        "name": "Parallel Oracle@8",
+        "kind": "",
+        "full": 18,
+        "noDefect": 18,
+        "strict": 17
+      },
+      {
+        "name": "GPT-6 Astra (auto)",
+        "kind": "astra",
+        "full": 24,
+        "noDefect": 23,
+        "strict": 20
+      },
+      {
+        "name": "Human verifier",
+        "kind": "oracle",
+        "full": 34,
+        "noDefect": 31,
+        "strict": 28
+      }
+    ]
   }
 }

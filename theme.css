@@ -349,3 +349,102 @@ mark.key-right{color:var(--green);background:linear-gradient(transparent 58%,rgb
 .case-heading{position:absolute;top:22px;right:0;border:0;padding:0;margin:0}
 .teaser-case h2{padding-right:64px}
 @media(max-width:680px){.answer-field{align-items:flex-start}}
+
+/* ICLR 2027 venue pill in hero. */
+.venue-badge{display:inline-flex;align-items:center;gap:6px;margin:16px auto 0;padding:5px 15px;border-radius:999px;background:var(--lav-soft);border:1px solid var(--lav-line);font-size:14px;font-weight:600;letter-spacing:.03em;color:var(--accent-deep)}
+.venue-badge em{font-family:var(--serif);font-style:italic;font-weight:600;color:var(--accent);font-size:1.08em}
+
+/* Tighter, balanced section rhythm across the whole page. */
+.section{padding:36px 0 48px}
+.section-heading{margin-bottom:22px}
+.benchmark-stats{margin:22px 0}
+.flow{margin:8px 0 20px;padding:22px 24px}
+.task-panel{padding-top:26px;min-height:255px}
+.result-headlines{padding:6px 0 24px}
+.results-layout{align-items:center;margin-top:24px;gap:52px}
+.bar-chart{min-height:0}
+.data-table-details{margin-top:22px}
+.selection-layout{align-items:center;margin-top:22px;gap:56px}
+.selection-layout h3{margin:8px 0 12px}
+.selection-layout .chart-top{margin-bottom:18px}
+.selection-chart{gap:20px;padding-top:4px}
+.refinement-heading{margin-top:40px;padding-top:28px}
+.refine-flow{margin-top:22px}
+@media(max-width:950px){.results-layout{gap:32px}.selection-layout{gap:36px}}
+@media(max-width:680px){.section{padding:26px 0 36px}.results-layout,.selection-layout{align-items:stretch;gap:24px}.refinement-heading{margin-top:30px;padding-top:22px}}
+
+/* Compact data tables (LoRA per-task breakdown). */
+.compact-table td,.compact-table th{padding:9px 11px;font-size:14px}
+.compact-table th:first-child,.compact-table td:first-child{padding-left:0}
+.group-row th{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);border-bottom:0;padding-bottom:2px;text-align:center}
+.group-row th:first-child{border-bottom:0}
+.row-highlight td{background:var(--lav-soft)}
+.row-highlight td:first-child{padding-left:8px;border-radius:6px 0 0 6px}
+.row-highlight td:last-child{border-radius:0 6px 6px 0}
+.col-sep{border-left:1px solid var(--line)}
+
+/* Subsection block (LoRA fine-tuning inside Results). */
+.sub-block{margin-top:42px;padding-top:34px;border-top:1px solid var(--line);scroll-margin-top:88px}
+.sub-heading{margin-bottom:16px}
+.sub-lead{margin-top:12px;font-size:18px;line-height:1.6;color:var(--text-2)}
+.ft-callout{display:flex;align-items:center;gap:18px;border-top:1px solid var(--line);padding:16px 0 18px}
+.ft-callout .large-number{margin:0;font-size:51px;line-height:1}
+.ft-callout h3{font-size:24px;text-wrap:balance}
+.ft-key,.ft-key span{display:flex;align-items:center;gap:8px}
+.ft-key{gap:20px;margin-left:auto;font-size:16px;color:var(--text-2)}
+.ft-key span::before{content:"";width:13px;height:13px}
+.ft-base::before{background:repeating-linear-gradient(135deg,#c9c9db 0 1px,#ededf4 1px 3px)}
+.ft-tuned::before{background:linear-gradient(var(--accent) 36%,var(--lav) 36%)}
+.ft-key .ft-reference::before{background:var(--ink);height:2px;width:22px}
+
+/* Aligned small multiples, with a short Astra marker between each pair. */
+.ft-plots{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
+.ft-plots figure{position:relative;min-width:0}
+.ft-plots figure+figure::before{content:"";position:absolute;left:-17px;top:10px;bottom:4px;border-left:1px solid var(--line)}
+.ft-plots figcaption,#ft-tabs button{font:500 clamp(17px,1.75vw,20px)/1.2 var(--serif);letter-spacing:-.015em}
+.ft-plots figcaption,#ft-tabs{display:flex;align-items:center;justify-content:center;height:44px}
+.ft-plots em{color:var(--accent);margin-left:.2em}
+#ft-tabs{border:0}
+#ft-tabs button{color:var(--text-2)}
+#ft-tabs button[aria-selected=true],#ft-tabs button:hover{color:var(--accent)}
+.ft-svg{display:block;width:100%;font-family:var(--sans);fill:var(--ink);text-anchor:middle;font-variant-numeric:tabular-nums}
+.ft-axis{stroke:#d2d1e2}
+.ft-before,.ft-after{font-size:16px;font-weight:600}
+.ft-after{font-weight:700}
+.ft-arc{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ft-delta{font:400 36px var(--serif);fill:var(--accent);letter-spacing:-.035em}
+.ft-peak{font-weight:600;font-size:40px}
+.ft-delta tspan{font-size:16px}
+.ft-model{font-size:15px;font-weight:600}
+.ft-rule{stroke:var(--ink);stroke-width:2}
+.ft-astra{font-size:15px;font-weight:500}
+.ft-insight{border-top:1px solid var(--line);margin-top:20px;padding-top:18px;color:var(--text-2);line-height:1.55;text-align:center;text-wrap:balance}
+.ft-insight strong{color:var(--ink);white-space:nowrap}
+.ft-insight strong:last-child{color:var(--accent)}
+
+@media(max-width:980px){
+ .ft-callout{display:grid;grid-template-columns:auto 1fr;gap:15px;padding-bottom:6px}
+ .ft-callout .large-number{font-size:46px}
+ .ft-callout .large-number span{font-size:23px}
+ .ft-callout h3{font-size:20px;line-height:1.22}
+ .ft-key{grid-column:1/-1;margin:auto;font-size:15px}
+ .ft-plots{grid-template-columns:repeat(2,1fr)}
+ .ft-plots figure:nth-child(2){display:none}
+ #ft-tabs button{font:600 clamp(13px,3.9vw,16px)/1.45 var(--sans);letter-spacing:0;padding:10px 0}
+ .ft-insight{margin-top:14px;padding-top:14px;text-align:left;text-wrap:pretty}
+}
+@media(max-width:680px){
+ .sub-block{margin-top:32px;padding-top:26px}
+ .sub-lead,.ft-insight{font-size:16px}
+ .ft-plots{display:block;width:min(100%,430px);margin:auto}
+ .ft-plots figure:first-child,.ft-plots figure+figure::before{display:none}
+ #ft-tabs{justify-content:space-between;gap:0;border-bottom:1px solid var(--line)}
+}
+
+/* Selection & 36-input recursive refinement charts. */
+.selection-chart .bar-row{grid-template-columns:148px 1fr 56px}
+.refine-comparison{margin-top:28px;padding-top:26px;border-top:1px solid var(--line)}
+.refine-comparison h3{font-size:28px;margin:0 0 12px}
+.refine-comparison h3 em{background:linear-gradient(100deg,var(--accent) 10%,#8d8ff0 60%,#7b6ee0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-right:.05em}
+.refine-chart .bar-value{font-weight:600;color:var(--ink)}
+@media(max-width:680px){.selection-chart .bar-row{grid-template-columns:126px 1fr 48px;font-size:13.5px}.refine-comparison{margin-top:24px;padding-top:22px}.refine-comparison h3{font-size:24px}}

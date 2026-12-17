@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const state = { gallery: [], galleryIndex: 0, tasks: [], taskIndex: 0, results: null, identityTimer: null, n21Group: false };
-const DATA_VERSION = '20261101-keys';
+const DATA_VERSION = '20261217-iclr27i';
 const json = async name => { const r = await fetch(`data/${name}.json?v=${DATA_VERSION}`); if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.json(); };
 
 // The image dialog uses the same original asset, never a generated replacement.
@@ -145,38 +145,180 @@ $('carousel-viewport').addEventListener('pointerup',e => {
 $('carousel-viewport').addEventListener('pointercancel',() => { swipeStart = null; });
 $('carousel-viewport').addEventListener('click',e => { if (suppressSwipeClick) { e.preventDefault(); e.stopPropagation(); suppressSwipeClick = false; } },true);
 
-function bar(name,value,kind) {
+function bar(name, value, kind, opts = {}) {
   const row = document.createElement('div'); row.className = 'bar-row';
   const label = document.createElement('span'); label.className = 'bar-label'; label.textContent = name;
   const track = document.createElement('div'); track.className = 'bar-track'; track.setAttribute('aria-hidden','true');
-  const fill = document.createElement('div'); fill.className = `bar-fill ${kind || ''}`; fill.style.width = `${value}%`; track.append(fill);
-  const score = document.createElement('span'); score.className = 'bar-value'; score.textContent = value.toFixed(1) + '%';
-  row.append(label,track,score); return row;
+  const fill = document.createElement('div'); fill.className = `bar-fill ${kind || ''}`; fill.style.width = `${Math.max(0, Math.min(100, value))}%`; track.append(fill);
+  const score = document.createElement('span'); score.className = 'bar-value';
+  score.textContent = opts.valueText || (value.toFixed(1) + '%');
+  row.append(label, track, score);
+  return row;
 }
 function renderRanking(metric) {
   if (!state.results) return;
   const sorted = [...state.results.models].sort((a,b) => b[metric] - a[metric]); $('ranking-chart').replaceChildren();
   if (metric === 'overall') $('ranking-chart').append(bar('Human',state.results.human.overall,'human'));
   sorted.forEach(m => $('ranking-chart').append(bar(m.name,m[metric],m.name === 'GPT-6 Astra' ? 'astra' : '')));
-  const descriptions = {overall:'Overall accuracy (OA): mean task-level balanced accuracy.',explanation:'ExpOA additionally checks the reference-semantic validity of rejection explanations.',triplet:'All three linked answers must be correct: true anchor, Spec-CF, and Cand-CF. 615 complete triplets.',expTriplet:'All three linked answers must be correct and both negative explanations must pass. 615 complete triplets.'};
-  $('metric-description').textContent = descriptions[metric];
   $('chart-title').textContent = {overall:'Overall accuracy',explanation:'Explanation-aware accuracy',triplet:'Triplet consistency',expTriplet:'Explanation-aware triplets'}[metric];
 }
 document.querySelectorAll('[data-metric]').forEach(b => b.addEventListener('click', () => { chooseTab(b.parentElement,b); renderRanking(b.dataset.metric); }));
 tabKeyboard($('metric-tabs'));
+
+function renderFinetuning(rows) {
+  const ref = rows.find(r => r.kind === 'ref');
+  const models = rows.filter(r => r.kind === 'paired');
+  const tabs = $('ft-tabs');
+  const buttons = [...tabs.querySelectorAll('[data-ft]')];
+  const largestGain = Math.max(...buttons.flatMap(b => models.map(m => m[b.dataset.ft].delta)));
+  const compact = window.matchMedia('(max-width: 680px)');
+  const narrow = window.matchMedia('(max-width: 980px)');
+  let preferred = null;
+
+  function plot(metric, container) {
+    const id = container.id;
+    const reference = ref[metric].value;
+    const score = value => value.toFixed(1) + '%';
+    // All panels share a zero baseline and the same linear scale.
+    const zero = 285;
+    const y = value => zero - value * 2.72;
+    // A single plot needs no space above it to align with its neighbours.
+    const top = compact.matches ? Math.max(0, y(Math.max(...models.map(m => m[metric].tuned))) - 80) : 0;
+    const labels = models.map(model => {
+      const {base, tuned, delta} = model[metric];
+      return `${model.name}: Base ${score(base)}, LoRA ${score(tuned)}, +${delta.toFixed(1)} points`;
+    });
+
+    const groups = models.map((model, index) => {
+      // Draw the endpoints to scale, but label the reported (pre-rounding) gain.
+      const {base, tuned, delta} = model[metric];
+      const start = y(base), end = y(tuned);
+      const smallGain = start - end < 22;
+      return `<g transform="translate(${index ? 271 : 79} 0)">
+        <rect x="-66" y="${start}" width="62" height="${zero - start}" fill="url(#${id}-hatch)"/>
+        <rect x="-66" y="${start}" width="62" height="${Math.min(40, zero - start)}" fill="url(#${id}-wash)"/>
+        <rect x="4" y="${start}" width="62" height="${zero - start}" fill="url(#${id}-body)"/>
+        <rect x="4" y="${end}" width="62" height="${start - end}" fill="url(#${id}-gain)"/>
+        <text class="ft-before" x="-35" y="${start + 16}">${score(base)}</text>
+        <text class="ft-after" x="35" y="${smallGain ? start + 16 : end + 16}" fill="${smallGain ? 'currentColor' : 'white'}">${score(tuned)}</text>
+        <path class="ft-arc" d="M-42 ${start - 8} C-17 ${start - 9} -35 ${end - 8} 35 ${end - 13} l-8 -5 m8 5 l-7 7"/>
+        <text class="ft-delta${delta === largestGain ? ' ft-peak' : ''}" y="${end - 30}">+${delta.toFixed(1)}<tspan> pt</tspan></text>
+        <text class="ft-model" y="${zero + 24}">${escapeHTML(model.name)}</text>
+      </g>`;
+    }).join('');
+
+    container.innerHTML = `<svg class="ft-svg" viewBox="0 ${top} 350 ${318 - top}" role="img" aria-label="${escapeHTML(labels.join('. '))}. ${escapeHTML(ref.name)}: ${score(reference)}">
+      <defs>
+        <pattern id="${id}-hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+          <rect width="5" height="5" fill="#efeff6"/>
+          <path d="M-1 1L1 -1 M0 5L5 0 M4 6L6 4" stroke="#d9d9e6"/>
+        </pattern>
+        <linearGradient id="${id}-wash" x2="0" y2="1">
+          <stop stop-color="#e6e6ef"/><stop offset="1" stop-color="#e6e6ef" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="${id}-body" x2="0" y2="1">
+          <stop stop-color="#999bf2"/><stop offset="1" stop-color="#dddffa"/>
+        </linearGradient>
+        <linearGradient id="${id}-gain" x2="0" y2="1">
+          <stop stop-color="#4a4cc8"/><stop offset="1" stop-color="#6366eb"/>
+        </linearGradient>
+      </defs>
+      <path class="ft-axis" d="M0 ${zero} H350"/>
+      ${groups}
+      <g transform="translate(175 ${y(reference)})">
+        <path class="ft-rule" d="M-21 0 H21"/>
+        <text class="ft-astra" y="16">${score(reference)}</text>
+      </g>
+    </svg>`;
+  }
+
+  function select(button) {
+    chooseTab(tabs, button);
+    $('ft-chart').setAttribute('aria-labelledby', button.id);
+    plot(button.dataset.ft, $('ft-chart'));
+  }
+
+  // Only tab through metrics that aren't already in a dedicated panel.
+  function layout() {
+    const standalone = compact.matches ? 0 : narrow.matches ? 1 : 2;
+    if (standalone >= 1) plot('oa', $('ft-overall'));
+    if (standalone === 2) plot('expOa', $('ft-explanation'));
+    const focused = tabs.contains(document.activeElement);
+    tabs.replaceChildren(...buttons.slice(standalone));
+    const selected = tabs.contains(preferred) ? preferred : narrow.matches ? $('ft-expOa') : $('ft-covered7');
+    select(selected);
+    if (focused) selected.focus({preventScroll:true});
+  }
+
+  buttons.forEach(button => button.addEventListener('click', () => {
+    preferred = button;
+    select(button);
+  }));
+  tabKeyboard(tabs);
+  [compact, narrow].forEach(query => query.addEventListener('change', layout));
+  layout();
+}
+
 function renderSelection(metric) {
   if (!state.results) return;
   $('selection-chart').replaceChildren();
-  state.results.selection.forEach(m => $('selection-chart').append(bar(m.name,m[metric],m.name === 'GPT-6 Astra' ? 'astra' : m.name === 'Human oracle' ? 'oracle' : '')));
-  $('selection-title').textContent = metric === 'full' ? 'Full factual success' : 'Strict full success';
-  $('selection-description').textContent = metric === 'full' ? 'All seven factual requirements satisfied.' : 'All seven facts, no severe defects, and source fidelity.';
+  state.results.selection.forEach(m => $('selection-chart').append(bar(m.name, m[metric], m.kind || '')));
+  const titles = { full: 'Full factual success', strict: 'Strict full success' };
+  $('selection-title').textContent = titles[metric];
 }
 document.querySelectorAll('[data-selection]').forEach(b => b.addEventListener('click', () => { chooseTab(b.parentElement,b); $('selection-chart').setAttribute('aria-labelledby',b.id); renderSelection(b.dataset.selection); }));
 tabKeyboard($('full-tab').parentElement);
+
+function renderRefinement(metric) {
+  if (!state.results?.refinement) return;
+  const { total, settings } = state.results.refinement;
+  $('refine-chart').replaceChildren();
+  settings.forEach(s => {
+    const count = s[metric];
+    const pct = (count / total) * 100;
+    $('refine-chart').append(bar(s.name, pct, s.kind, { valueText: `${count}/${total}` }));
+  });
+  const titles = {
+    full: 'Full factual success (7/7)',
+    noDefect: 'Full + no severe defect',
+    strict: 'Full + no severe defect + source fidelity'
+  };
+  $('refine-title').textContent = titles[metric];
+}
+document.querySelectorAll('[data-refine]').forEach(b => b.addEventListener('click', () => { chooseTab(b.parentElement,b); $('refine-chart').setAttribute('aria-labelledby',b.id); renderRefinement(b.dataset.refine); }));
+if ($('refine-tabs')) tabKeyboard($('refine-tabs'));
+
 function renderResults(data) {
-  state.results = data; renderRanking('overall'); renderSelection('full');
-  const human = document.createElement('tr'); ['Human',data.human.overall.toFixed(1),'—','—','—'].forEach(v => {const td = document.createElement('td');td.textContent=v;human.append(td);}); $('results-table').append(human);
-  data.models.forEach(m => { const row = document.createElement('tr'); [m.name,...['overall','explanation','triplet','expTriplet'].map(k => m[k].toFixed(1))].forEach(v => {const td = document.createElement('td');td.textContent=v;row.append(td);}); $('results-table').append(row); });
+  state.results = data;
+  renderRanking('overall');
+  if (data.finetuning?.rows) renderFinetuning(data.finetuning.rows);
+  renderSelection('full');
+  renderRefinement('full');
+
+  const human = document.createElement('tr');
+  ['Human',data.human.overall.toFixed(1),'—','—','—'].forEach(v => {const td = document.createElement('td');td.textContent=v;human.append(td);});
+  $('results-table').append(human);
+  data.models.forEach(m => {
+    const row = document.createElement('tr');
+    [m.name,...['overall','explanation','triplet','expTriplet'].map(k => m[k].toFixed(1))].forEach(v => {const td = document.createElement('td');td.textContent=v;row.append(td);});
+    $('results-table').append(row);
+  });
+
+  if (data.finetuning?.perTask && $('ft-table')) {
+    data.finetuning.perTask.forEach(r => {
+      const tr = document.createElement('tr');
+      if (r.highlight) tr.className = 'row-highlight';
+      const cells = [r.name, ...r.scores.map(v => v.toFixed(1)), r.covered7.toFixed(1), r.uncovered3.toFixed(1), r.oa.toFixed(1), r.expOa.toFixed(1)];
+      cells.forEach((v, idx) => {
+        const td = document.createElement('td');
+        td.textContent = v;
+        if (idx === 8 || idx === 11) td.className = 'col-sep';
+        if (r.highlight && (idx === 0 || idx === 11 || idx === 13)) td.style.fontWeight = '600';
+        tr.append(td);
+      });
+      $('ft-table').append(tr);
+    });
+  }
 }
 
 // Only one demo group moves at a time; the N21 trio is one synchronized comparison.

@@ -7,7 +7,7 @@
     "answer": true,
     "explanation": "Two seated figures.",
     "image": "assets/task-object.webp",
-    "source": "Figure 3, p.5",
+    "source": "Figure 2, p.4",
     "keys": {
       "claim": [
         "Two teddy bears"
@@ -25,7 +25,7 @@
     "answer": true,
     "explanation": "Two oval openings.",
     "image": "assets/task-part.webp",
-    "source": "Figure 3, p.5",
+    "source": "Figure 2, p.4",
     "keys": {
       "claim": [
         "Oval finger loops"
@@ -43,7 +43,7 @@
     "answer": true,
     "explanation": "Blue decoration.",
     "image": "assets/task-material.webp",
-    "source": "Figure 3, p.5",
+    "source": "Figure 2, p.4",
     "keys": {
       "claim": [
         "Blue-on-white pattern"
@@ -61,7 +61,7 @@
     "answer": true,
     "explanation": "The lens region is marked in red.",
     "image": "assets/task-grounding.webp",
-    "source": "Figure 3, p.5",
+    "source": "Figure 2, p.4",
     "keys": {
       "claim": [
         "the lens"
@@ -79,7 +79,7 @@
     "answer": false,
     "explanation": "The armrests are parallel.",
     "image": "assets/task-relation.webp",
-    "source": "Figure 3, p.5",
+    "source": "Figure 2, p.4",
     "keys": {
       "claim": [
         "perpendicular"
@@ -97,7 +97,7 @@
     "answer": true,
     "explanation": "The curved handle can be grasped.",
     "image": "assets/task-affordance.webp",
-    "source": "Figure 3, p.5",
+    "source": "Figure 2, p.4",
     "keys": {
       "claim": [
         "can be grasped"
@@ -115,7 +115,7 @@
     "answer": true,
     "explanation": "The jaws oppose across the body.",
     "image": "assets/task-grasp.webp",
-    "source": "Figure 3, p.5",
+    "source": "Figure 2, p.4",
     "keys": {
       "claim": [
         "valid"
@@ -133,7 +133,7 @@
     "answer": false,
     "explanation": "The edited face has a wider lower face.",
     "image": "assets/task-identity.webp",
-    "source": "Figure 3, p.5",
+    "source": "Figure 2, p.4",
     "keys": {
       "claim": [
         "preserves identity"
@@ -151,7 +151,7 @@
     "answer": false,
     "explanation": "The housing narrows inward.",
     "image": "assets/task-finegeo.webp",
-    "source": "Figure 3, p.5",
+    "source": "Figure 2, p.4",
     "keys": {
       "claim": [
         "matches the reference geometry"
@@ -169,7 +169,7 @@
     "answer": true,
     "explanation": "Takeoff, flight, and landing.",
     "image": "assets/task-motion.webp",
-    "source": "Figure 3, p.5",
+    "source": "Figure 2, p.4",
     "keys": {
       "claim": [
         "Jump forward and land"
